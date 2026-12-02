@@ -51,7 +51,6 @@
       overflow-x: hidden;
     }
 
-    /* Splash Screen */
     #splashScreen {
       position: fixed;
       inset: 0;
@@ -480,7 +479,6 @@
   </style>
 </head>
 <body>
-  <!-- Splash Screen -->
   <div id="splashScreen">
     <div class="splash-logo">♛</div>
     <div class="splash-title">Sultan<span>Tupe</span></div>
@@ -550,7 +548,7 @@
         <div class="nav-title">البيانات والنسخ</div>
         <button class="nav-item" onclick="exportBackup()"><span>⬇️ تصدير نسخة JSON</span></button>
         <button class="nav-item" onclick="document.getElementById('importFile').click()"><span>⬆️ استيراد نسخة</span></button>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)" />
       </div>
     </aside>
 
@@ -568,7 +566,6 @@
     </div>
   </div>
 
-  <!-- Add/Edit Video Modal -->
   <div class="modal-backdrop" id="videoModal">
     <div class="modal">
       <h2 id="videoModalTitle">إضافة فيديو جديد إلى SultanTupe</h2>
@@ -616,7 +613,6 @@
     </div>
   </div>
 
-  <!-- Add to Playlist Modal -->
   <div class="modal-backdrop" id="playlistModal">
     <div class="modal">
       <h2>حفظ في قائمة تشغيل</h2>
@@ -715,43 +711,70 @@
 
     const STORAGE_KEY = "sultantupe_pro_v2";
 
+    function sanitizeMediaUrl(rawUrl) {
+      const val = String(rawUrl || "").trim();
+      if (!val) return "";
+      if (val.startsWith("blob:")) return val;
+      try {
+        const parsed = new URL(val);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          return parsed.href;
+        }
+      } catch (e) {}
+      return "";
+    }
+
+    function sanitizeState(p) {
+      const videos = Array.isArray(p.videos) && p.videos.length
+        ? p.videos
+            .filter(v => v && typeof v === "object" && sanitizeMediaUrl(v.url))
+            .map(v => ({
+              id: String(v.id || ("v_" + Math.random().toString(36).slice(2, 8))),
+              title: String(v.title || "فيديو بدون عنوان"),
+              channel: String(v.channel || "قناة السلطان"),
+              category: CATEGORIES.includes(v.category) && v.category !== "الكل" ? v.category : "تقنية",
+              duration: String(v.duration || "05:00"),
+              views: Math.max(0, Number(v.views) || 0),
+              likes: Math.max(0, Number(v.likes) || 0),
+              dislikes: Math.max(0, Number(v.dislikes) || 0),
+              createdAt: Number(v.createdAt) || Date.now(),
+              url: sanitizeMediaUrl(v.url),
+              thumb: sanitizeMediaUrl(v.thumb),
+              description: String(v.description || "")
+            }))
+        : [...DEFAULT_VIDEOS];
+
+      return {
+        videos: videos.length ? videos : [...DEFAULT_VIDEOS],
+        likedIds: Array.isArray(p.likedIds) ? p.likedIds.map(String) : [],
+        dislikedIds: Array.isArray(p.dislikedIds) ? p.dislikedIds.map(String) : [],
+        watchLaterIds: Array.isArray(p.watchLaterIds) ? p.watchLaterIds.map(String) : [],
+        historyIds: Array.isArray(p.historyIds) ? p.historyIds.map(String).slice(0, 50) : [],
+        subscribedChannels: Array.isArray(p.subscribedChannels) ? p.subscribedChannels.map(String) : [],
+        playlists: Array.isArray(p.playlists)
+          ? p.playlists.filter(pl => pl && typeof pl === "object").map(pl => ({
+              id: String(pl.id || ("pl_" + Math.random().toString(36).slice(2, 8))),
+              name: String(pl.name || "قائمة تشغيل"),
+              videoIds: Array.isArray(pl.videoIds) ? pl.videoIds.map(String) : []
+            }))
+          : [{ id: "pl_fav", name: "المفضلة الملكية", videoIds: ["v1"] }],
+        comments: p.comments && typeof p.comments === "object" ? p.comments : {
+          v1: [{ id: "c1", author: "أحمد السلطان", text: "منصة SultanTupe تتفوق في السرعة والوضوح!", likes: 14, pinned: true }]
+        },
+        autoplay: p.autoplay !== undefined ? Boolean(p.autoplay) : true,
+        theater: Boolean(p.theater),
+        theme: p.theme === "light" ? "light" : "dark"
+      };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const p = JSON.parse(raw);
-          return {
-            videos: Array.isArray(p.videos) && p.videos.length ? p.videos : [...DEFAULT_VIDEOS],
-            likedIds: p.likedIds || [],
-            dislikedIds: p.dislikedIds || [],
-            watchLaterIds: p.watchLaterIds || [],
-            historyIds: p.historyIds || [],
-            subscribedChannels: p.subscribedChannels || [],
-            playlists: p.playlists || [{ id: "pl_fav", name: "المفضلة الملكية", videoIds: ["v1"] }],
-            comments: p.comments || {
-              v1: [{ id: "c1", author: "أحمد السلطان", text: "منصة SultanTupe تتفوق في السرعة والوضوح!", likes: 14, pinned: true }]
-            },
-            autoplay: p.autoplay !== undefined ? p.autoplay : true,
-            theater: !!p.theater,
-            theme: p.theme || "dark"
-          };
+          return sanitizeState(JSON.parse(raw));
         }
       } catch (e) {}
-      return {
-        videos: [...DEFAULT_VIDEOS],
-        likedIds: [],
-        dislikedIds: [],
-        watchLaterIds: [],
-        historyIds: [],
-        subscribedChannels: [],
-        playlists: [{ id: "pl_fav", name: "المفضلة الملكية", videoIds: ["v1"] }],
-        comments: {
-          v1: [{ id: "c1", author: "أحمد السلطان", text: "منصة SultanTupe تتفوق في السرعة والوضوح!", likes: 14, pinned: true }]
-        },
-        autoplay: true,
-        theater: false,
-        theme: "dark"
-      };
+      return sanitizeState({});
     }
 
     let state = loadState();
@@ -811,7 +834,7 @@
 
       const plContainer = document.getElementById("playlistsNav");
       plContainer.innerHTML = state.playlists.map(pl => `
-        <button class="nav-item ${currentView === "playlist:" + pl.id ? "active" : ""}" onclick="switchView('playlist:${pl.id}')">
+        <button class="nav-item ${currentView === "playlist:" + pl.id ? "active" : ""}" onclick="switchView('playlist:${escapeJs(pl.id)}')">
           <span>📁 ${escapeHtml(pl.name)}</span>
           <span class="nav-badge num">${pl.videoIds.length}</span>
         </button>
@@ -831,7 +854,7 @@
 
     function renderCategories() {
       document.getElementById("categoriesBar").innerHTML = CATEGORIES.map(cat => `
-        <button class="cat-pill ${currentCategory === cat ? "active" : ""}" onclick="selectCategory('${cat}')">${cat}</button>
+        <button class="cat-pill ${currentCategory === cat ? "active" : ""}" onclick="selectCategory('${escapeJs(cat)}')">${escapeHtml(cat)}</button>
       `).join("");
     }
 
@@ -877,7 +900,7 @@
         if (pl) {
           heading = `📁 قائمة التشغيل: ${escapeHtml(pl.name)}`;
           list = pl.videoIds.map(id => state.videos.find(v => v.id === id)).filter(Boolean);
-          extraAction = `<button class="btn btn-danger" onclick="deletePlaylist('${pl.id}')">حذف القائمة</button>`;
+          extraAction = `<button class="btn btn-danger" onclick="deletePlaylist('${escapeJs(pl.id)}')">حذف القائمة</button>`;
         }
       }
 
@@ -913,32 +936,34 @@
     }
 
     function renderVideoCard(v) {
+      const safeSrc = sanitizeMediaUrl(v.url);
+      const safeThumb = sanitizeMediaUrl(v.thumb);
       const inLater = state.watchLaterIds.includes(v.id);
-      const mediaHtml = v.thumb
-        ? `<img src="${escapeHtml(v.thumb)}" alt="" />`
-        : `<video src="${v.url}" preload="metadata" muted></video>`;
+      const mediaHtml = safeThumb
+        ? `<img src="${escapeHtml(safeThumb)}" alt="" />`
+        : `<video src="${escapeHtml(safeSrc)}" preload="metadata" muted></video>`;
 
       return `
         <article class="video-card">
-          <div class="thumb-wrap" onclick="openVideo('${v.id}')">
+          <div class="thumb-wrap" onclick="openVideo('${escapeJs(v.id)}')">
             ${mediaHtml}
-            <span class="duration-badge num">${v.duration || "05:00"}</span>
-            <button class="quick-watch-later" onclick="event.stopPropagation(); toggleWatchLater('${v.id}')">
+            <span class="duration-badge num">${escapeHtml(v.duration || "05:00")}</span>
+            <button class="quick-watch-later" onclick="event.stopPropagation(); toggleWatchLater('${escapeJs(v.id)}')">
               ${inLater ? "✓ في اللاحقة" : "+ لاحقاً"}
             </button>
           </div>
           <div class="card-body">
             <div class="avatar">${escapeHtml(v.channel.trim().charAt(0))}</div>
             <div class="card-meta">
-              <h3 onclick="openVideo('${v.id}')">${escapeHtml(v.title)}</h3>
+              <h3 onclick="openVideo('${escapeJs(v.id)}')">${escapeHtml(v.title)}</h3>
               <div class="channel-name">${escapeHtml(v.channel)} • ${escapeHtml(v.category)}</div>
               <div class="stats-line"><span class="num">${fmtNum(v.views)}</span> مشاهدة • ${timeAgo(v.createdAt)}</div>
             </div>
           </div>
           <div class="card-footer-tools">
-            <button class="mini-icon-btn" onclick="openPlaylistModal('${v.id}')">+ قائمة</button>
-            <button class="mini-icon-btn" onclick="openVideoModal('${v.id}')">تعديل</button>
-            <button class="mini-icon-btn" onclick="deleteVideo('${v.id}')">حذف</button>
+            <button class="mini-icon-btn" onclick="openPlaylistModal('${escapeJs(v.id)}')">+ قائمة</button>
+            <button class="mini-icon-btn" onclick="openVideoModal('${escapeJs(v.id)}')">تعديل</button>
+            <button class="mini-icon-btn" onclick="deleteVideo('${escapeJs(v.id)}')">حذف</button>
           </div>
         </article>
       `;
@@ -959,6 +984,7 @@
       const vid = state.videos.find(v => v.id === id);
       if (!vid) return switchView("home");
 
+      const safeSrc = sanitizeMediaUrl(vid.url);
       const isLiked = state.likedIds.includes(vid.id);
       const isDisliked = state.dislikedIds.includes(vid.id);
       const isLater = state.watchLaterIds.includes(vid.id);
@@ -970,7 +996,7 @@
         <div class="watch-layout ${state.theater ? "theater" : ""}" id="watchLayout">
           <div>
             <div class="player-box">
-              <video id="mainPlayer" src="${vid.url}" controls autoplay playsinline onended="handleVideoEnded()"></video>
+              <video id="mainPlayer" src="${escapeHtml(safeSrc)}" controls autoplay playsinline onended="handleVideoEnded()"></video>
               <div class="custom-controls">
                 <div class="controls-group">
                   <button class="ctrl-btn" onclick="togglePlay()">⏯ تشغيل/إيقاف</button>
@@ -1006,16 +1032,16 @@
               </div>
 
               <div class="watch-actions">
-                <button class="btn ${isLiked ? "btn-active" : "btn-ghost"}" onclick="toggleLike('${vid.id}')">
+                <button class="btn ${isLiked ? "btn-active" : "btn-ghost"}" onclick="toggleLike('${escapeJs(vid.id)}')">
                   👍 <span class="num">${fmtNum(vid.likes)}</span>
                 </button>
-                <button class="btn ${isDisliked ? "btn-active" : "btn-ghost"}" onclick="toggleDislike('${vid.id}')">
+                <button class="btn ${isDisliked ? "btn-active" : "btn-ghost"}" onclick="toggleDislike('${escapeJs(vid.id)}')">
                   👎 <span class="num">${fmtNum(vid.dislikes || 0)}</span>
                 </button>
-                <button class="btn ${isLater ? "btn-active" : "btn-ghost"}" onclick="toggleWatchLater('${vid.id}')">
+                <button class="btn ${isLater ? "btn-active" : "btn-ghost"}" onclick="toggleWatchLater('${escapeJs(vid.id)}')">
                   ${isLater ? "✓ لاحقاً" : "⏳ لاحقاً"}
                 </button>
-                <button class="btn btn-ghost" onclick="openPlaylistModal('${vid.id}')">📁 حفظ بقائمة</button>
+                <button class="btn btn-ghost" onclick="openPlaylistModal('${escapeJs(vid.id)}')">📁 حفظ بقائمة</button>
                 <button class="btn btn-ghost" onclick="shareCurrent()">🔗 مشاركة</button>
               </div>
             </div>
@@ -1024,22 +1050,22 @@
 
             <div class="comments-section">
               <h3>التعليقات (<span class="num">${comments.length}</span>)</h3>
-              <form class="comment-form" onsubmit="addComment(event, '${vid.id}')">
+              <form class="comment-form" onsubmit="addComment(event, '${escapeJs(vid.id)}')">
                 <input type="text" id="commentInput" required placeholder="اكتب تعليقك هنا..." />
                 <button type="submit" class="btn btn-gold">نشر</button>
               </form>
               <div>
                 ${comments.length ? comments.map(c => `
                   <div class="comment-item">
-                    <div class="avatar" style="width:34px;height:34px;font-size:13px;">${escapeHtml(c.author.charAt(0))}</div>
+                    <div class="avatar" style="width:34px;height:34px;font-size:13px;">${escapeHtml(String(c.author || "م").charAt(0))}</div>
                     <div style="flex:1;">
                       ${c.pinned ? `<span class="pinned-badge">📌 تعليق مثبّت</span><br>` : ""}
                       <span style="font-weight:700;font-size:13px;color:var(--gold-bright);">${escapeHtml(c.author)}</span>
                       <p style="font-size:13.5px;margin:3px 0 6px;">${escapeHtml(c.text)}</p>
                       <div style="display:flex;gap:8px;">
-                        <button class="mini-icon-btn" onclick="likeComment('${vid.id}', '${c.id}')">👍 <span class="num">${c.likes || 0}</span></button>
-                        <button class="mini-icon-btn" onclick="pinComment('${vid.id}', '${c.id}')">${c.pinned ? "إلغاء التثبيت" : "تثبيت"}</button>
-                        <button class="mini-icon-btn" onclick="deleteComment('${vid.id}', '${c.id}')">حذف</button>
+                        <button class="mini-icon-btn" onclick="likeComment('${escapeJs(vid.id)}', '${escapeJs(c.id)}')">👍 <span class="num">${c.likes || 0}</span></button>
+                        <button class="mini-icon-btn" onclick="pinComment('${escapeJs(vid.id)}', '${escapeJs(c.id)}')">${c.pinned ? "إلغاء التثبيت" : "تثبيت"}</button>
+                        <button class="mini-icon-btn" onclick="deleteComment('${escapeJs(vid.id)}', '${escapeJs(c.id)}')">حذف</button>
                       </div>
                     </div>
                   </div>
@@ -1053,18 +1079,22 @@
               <h3 style="font-size:15px;font-weight:800;">التالي في القائمة</h3>
               <button class="mini-icon-btn" onclick="switchView('home')">الرئيسية ←</button>
             </div>
-            ${related.map(r => `
-              <div class="queue-item" onclick="openVideo('${r.id}')">
-                <div class="queue-thumb">
-                  ${r.thumb ? `<img src="${escapeHtml(r.thumb)}" />` : `<video src="${r.url}" preload="metadata" muted></video>`}
+            ${related.map(r => {
+              const rThumb = sanitizeMediaUrl(r.thumb);
+              const rSrc = sanitizeMediaUrl(r.url);
+              return `
+                <div class="queue-item" onclick="openVideo('${escapeJs(r.id)}')">
+                  <div class="queue-thumb">
+                    ${rThumb ? `<img src="${escapeHtml(rThumb)}" alt="" />` : `<video src="${escapeHtml(rSrc)}" preload="metadata" muted></video>`}
+                  </div>
+                  <div class="queue-info">
+                    <h4>${escapeHtml(r.title)}</h4>
+                    <p>${escapeHtml(r.channel)}</p>
+                    <p><span class="num">${fmtNum(r.views)}</span> مشاهدة</p>
+                  </div>
                 </div>
-                <div class="queue-info">
-                  <h4>${escapeHtml(r.title)}</h4>
-                  <p>${escapeHtml(r.channel)}</p>
-                  <p><span class="num">${fmtNum(r.views)}</span> مشاهدة</p>
-                </div>
-              </div>
-            `).join("")}
+              `;
+            }).join("")}
           </aside>
         </div>
       `;
@@ -1252,7 +1282,7 @@
         const checked = pl.videoIds.includes(vidId) ? "checked" : "";
         return `
           <label style="display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer;">
-            <input type="checkbox" ${checked} onchange="toggleVideoInPlaylist('${pl.id}', '${vidId}')" />
+            <input type="checkbox" ${checked} onchange="toggleVideoInPlaylist('${escapeJs(pl.id)}', '${escapeJs(vidId)}')" />
             <span>${escapeHtml(pl.name)} (<span class="num">${pl.videoIds.length}</span>)</span>
           </label>
         `;
@@ -1315,20 +1345,23 @@
       const title = document.getElementById("vidTitle").value.trim();
       const channel = document.getElementById("vidChannel").value.trim();
       const category = document.getElementById("vidCategory").value;
-      const url = document.getElementById("vidUrl").value.trim();
-      const thumb = document.getElementById("vidThumb").value.trim();
+      const safeUrl = sanitizeMediaUrl(document.getElementById("vidUrl").value);
+      const safeThumb = sanitizeMediaUrl(document.getElementById("vidThumb").value);
       const description = document.getElementById("vidDesc").value.trim();
 
-      if (!url) { showToast("يرجى اختيار ملف فيديو أو إدخال رابط مباشر"); return; }
+      if (!safeUrl) {
+        showToast("يرجى اختيار ملف فيديو أو إدخال رابط يبدأ بـ https:// أو http://");
+        return;
+      }
 
       if (editId) {
         const v = state.videos.find(x => x.id === editId);
-        if (v) Object.assign(v, { title, channel, category, url, thumb, description });
+        if (v) Object.assign(v, { title, channel, category, url: safeUrl, thumb: safeThumb, description });
         showToast("تم تحديث الفيديو");
       } else {
         state.videos.unshift({
           id: "v_" + Date.now(), title, channel, category, duration: "05:00",
-          views: 1, likes: 0, dislikes: 0, createdAt: Date.now(), url, thumb, description
+          views: 1, likes: 0, dislikes: 0, createdAt: Date.now(), url: safeUrl, thumb: safeThumb, description
         });
         showToast("تم نشر الفيديو بنجاح");
       }
@@ -1357,16 +1390,22 @@
     function importBackup(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showToast("حجم ملف النسخة الاحتياطية يتجاوز الحد المسموح (5MB)");
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (parsed && Array.isArray(parsed.videos)) {
-            state = parsed;
+          if (parsed && typeof parsed === "object" && Array.isArray(parsed.videos)) {
+            state = sanitizeState(parsed);
             saveState();
             applyTheme();
             renderCurrentView();
-            showToast("تم استعادة البيانات بنجاح");
+            showToast("تم استعادة البيانات بأمان");
+          } else {
+            showToast("بنية ملف النسخة الاحتياطية غير صحيحة");
           }
         } catch (err) { showToast("ملف النسخة الاحتياطية غير صالح"); }
       };
@@ -1376,7 +1415,7 @@
     function escapeHtml(str) {
       return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
-    function escapeJs(str) { return String(str || "").replace(/\/g, "\\").replace(/'/g, "\'"); }
+    function escapeJs(str) { return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
 
     applyTheme();
     renderCategories();
