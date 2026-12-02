@@ -29,35 +29,23 @@ jobs:
           npm install
           npx cap add android
 
-      - name: Patch AndroidManifest & Icons
+      - name: Patch AndroidManifest
         run: |
           python3 - << 'EOF'
-          manifest_path = "android/app/src/main/AndroidManifest.xml"
-          with open(manifest_path, "r", encoding="utf-8") as f:
-              content = f.read()
-
-          permissions = """
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-              <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
-          """
-          if "android.permission.ACCESS_NETWORK_STATE" not in content:
-              content = content.replace("<application", permissions + "\n    <application", 1)
-
-          if 'android:usesCleartextTraffic="true"' not in content:
-              content = content.replace("<application", '<application android:usesCleartextTraffic="true" android:hardwareAccelerated="true"', 1)
-
-          with open(manifest_path, "w", encoding="utf-8") as f:
-              f.write(content)
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p, "r", encoding="utf-8").read()
+          perms = '<uses-permission android:name="android.permission.INTERNET" />\n<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />\n<uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />'
+          if "ACCESS_NETWORK_STATE" not in s:
+            s = s.replace("<application", perms + "\n<application", 1)
+          if 'usesCleartextTraffic="true"' not in s:
+            s = s.replace("<application", '<application android:usesCleartextTraffic="true" android:hardwareAccelerated="true"', 1)
+          open(p, "w", encoding="utf-8").write(s)
           EOF
 
       - name: Sync Capacitor & Build APK
         run: |
           npx cap sync android
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
 
       - name: Upload SultanTupe Android APK
         uses: actions/upload-artifact@v4
@@ -78,21 +66,21 @@ jobs:
           node-version: '20'
 
       - name: Generate Windows ICO & PNG Icons
+        shell: pwsh
         run: |
           python -m pip install pillow
-          python - << 'EOF'
+          $code = @"
           from PIL import Image, ImageDraw
-          size = 512
-          img = Image.new("RGBA", (size, size), (9, 11, 16, 255))
-          draw = ImageDraw.Draw(img)
-          draw.rounded_rectangle([16, 16, 496, 496], radius=100, fill=(19, 23, 34, 255), outline=(245, 158, 11, 255), width=12)
-          crown = [(116, 320), (144, 176), (216, 238), (256, 144), (296, 238), (368, 176), (396, 320)]
-          draw.polygon(crown, fill=(245, 158, 11, 255))
-          draw.rounded_rectangle([116, 340, 396, 372], radius=14, fill=(245, 158, 11, 255))
-          draw.polygon([(236, 246), (286, 274), (236, 302)], fill=(9, 11, 16, 255))
+          img = Image.new("RGBA", (512, 512), (9, 11, 16, 255))
+          d = ImageDraw.Draw(img)
+          d.rounded_rectangle([16, 16, 496, 496], radius=100, fill=(19, 23, 34, 255), outline=(245, 158, 11, 255), width=12)
+          d.polygon([(116, 320), (144, 176), (216, 238), (256, 144), (296, 238), (368, 176), (396, 320)], fill=(245, 158, 11, 255))
+          d.rounded_rectangle([116, 340, 396, 372], radius=14, fill=(245, 158, 11, 255))
+          d.polygon([(236, 246), (286, 274), (236, 302)], fill=(9, 11, 16, 255))
           img.save("assets/icon.png")
           img.save("assets/icon.ico", format="ICO", sizes=[(256, 256), (128, 128), (64, 64), (32, 32)])
-          EOF
+          "@
+          $code | python -
 
       - name: Install dependencies & Build Windows App
         run: |
@@ -103,5 +91,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SultanTupe-Windows-EXE
-          path: |
-            dist-win/*.exe
+          path: dist-win/*.exe
