@@ -1,4 +1,4 @@
-const { app, BrowserWindow, session } = require('electron');
+const { app, BrowserWindow, shell } = require('electron');
 const path = require('path');
 
 function createWindow() {
@@ -14,11 +14,31 @@ function createWindow() {
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
-      webSecurity: false
+      sandbox: true,
+      webSecurity: true
     }
   });
 
   win.loadFile(path.join(__dirname, '../www/index.html'));
+
+  // منع فتح نوافذ خارجية غير مصرح بها داخل التطبيق
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://') || url.startsWith('http://')) {
+      shell.openExternal(url);
+    }
+    return { action: 'deny' };
+  });
+
+  // منع التنقل خارج ملف التطبيق المحلي
+  win.webContents.on('will-navigate', (event, url) => {
+    const appUrl = 'file://';
+    if (!url.startsWith(appUrl)) {
+      event.preventDefault();
+      if (url.startsWith('https://') || url.startsWith('http://')) {
+        shell.openExternal(url);
+      }
+    }
+  });
 }
 
 app.whenReady().then(() => {
@@ -31,4 +51,3 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
-
