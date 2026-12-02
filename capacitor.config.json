@@ -1,0 +1,12 @@
+{
+  "appId": "com.sultantupe.app",
+  "appName": "SultanTupe",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
