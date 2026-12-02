@@ -1,1 +1,1387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SultanTupe — منصة الفيديو الملكية المتكاملة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #090b10;
+      --bg-surface: #111520;
+      --bg-elevated: #191f2e;
+      --bg-hover: #222a3d;
+      --gold: #f59e0b;
+      --gold-bright: #fbbf24;
+      --gold-soft: rgba(245, 158, 11, 0.15);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+      --danger: #ef4444;
+      --success: #10b981;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --sidebar-w: 240px;
+    }
 
+    body.light-theme {
+      --bg-main: #f4f6fa;
+      --bg-surface: #ffffff;
+      --bg-elevated: #eef2f7;
+      --bg-hover: #e2e8f0;
+      --gold: #d97706;
+      --gold-bright: #b45309;
+      --gold-soft: rgba(217, 119, 6, 0.12);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border: rgba(15, 23, 42, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Splash Screen */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #161c2c 0%, #090b10 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splashScreen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo {
+      width: 84px;
+      height: 84px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #fde047, #f59e0b, #b45309);
+      display: grid;
+      place-items: center;
+      font-size: 42px;
+      color: #090b10;
+      font-weight: 800;
+      box-shadow: 0 12px 40px rgba(245, 158, 11, 0.38);
+      animation: pulseCrown 1.4s ease-in-out infinite;
+    }
+    @keyframes pulseCrown {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .splash-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: 0.5px;
+    }
+    .splash-title span { color: #fbbf24; }
+    .splash-bar {
+      width: 180px;
+      height: 4px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .splash-progress {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+      animation: loadBar 0.9s ease-out forwards;
+    }
+    @keyframes loadBar {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+
+    .num { font-family: 'Inter', sans-serif; direction: ltr; unicode-bidi: isolate; }
+
+    header {
+      position: fixed;
+      top: 0; right: 0; left: 0;
+      height: 64px;
+      z-index: 50;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-right { display: flex; align-items: center; gap: 12px; }
+
+    .menu-toggle {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand { display: flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; }
+
+    .brand-crown {
+      width: 38px; height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #fbbf24, #b45309);
+      display: grid;
+      place-items: center;
+      color: #090b10;
+      font-weight: 800;
+      font-size: 19px;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+    }
+
+    .brand-name { font-size: 20px; font-weight: 800; }
+    .brand-name span { color: var(--gold); }
+
+    .search-box {
+      flex: 1;
+      max-width: 540px;
+      display: flex;
+      align-items: center;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 14px 3px 5px;
+    }
+    .search-box:focus-within { border-color: var(--gold); }
+    .search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 5px;
+      min-width: 60px;
+    }
+
+    .search-btn {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .search-btn:hover { background: var(--gold); color: #090b10; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: #090b10; }
+    .btn-gold:hover { filter: brightness(1.08); }
+    .btn-ghost { background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--bg-hover); }
+    .btn-active { background: var(--gold-soft); color: var(--gold-bright); border: 1px solid var(--gold); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+
+    .app-shell { display: flex; padding-top: 64px; min-height: 100vh; }
+
+    aside.sidebar {
+      position: fixed;
+      top: 64px; right: 0; bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      padding: 14px 10px;
+      overflow-y: auto;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+    body.sidebar-collapsed aside.sidebar { transform: translateX(100%); }
+
+    .nav-section { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .nav-title { font-size: 11.5px; font-weight: 800; color: var(--text-secondary); padding: 4px 12px 8px; }
+
+    .nav-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: right;
+      margin-bottom: 3px;
+    }
+    .nav-item:hover { background: var(--bg-elevated); }
+    .nav-item.active { background: var(--gold-soft); color: var(--gold-bright); font-weight: 800; }
+
+    .nav-badge {
+      font-size: 11px;
+      background: var(--bg-elevated);
+      padding: 1px 7px;
+      border-radius: 999px;
+      color: var(--text-secondary);
+    }
+
+    .content-area {
+      flex: 1;
+      margin-right: var(--sidebar-w);
+      transition: margin-right 0.25s ease;
+      min-width: 0;
+    }
+    body.sidebar-collapsed .content-area { margin-right: 0; }
+
+    @media (max-width: 900px) {
+      aside.sidebar { transform: translateX(100%); }
+      body.sidebar-open-mobile aside.sidebar { transform: translateX(0); box-shadow: -10px 0 30px rgba(0,0,0,0.6); }
+      .content-area { margin-right: 0 !important; }
+    }
+
+    .top-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-main);
+      position: sticky;
+      top: 64px;
+      z-index: 30;
+      flex-wrap: wrap;
+    }
+
+    .categories { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+    .categories::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      white-space: nowrap;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cat-pill.active { background: var(--gold); color: #090b10; border-color: var(--gold); }
+
+    .sort-select {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .container { max-width: 1480px; margin: 0 auto; padding: 20px; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .section-header h2 { font-size: 19px; font-weight: 800; }
+
+    .videos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 20px; }
+
+    .video-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+    .video-card:hover { transform: translateY(-4px); border-color: rgba(245, 158, 11, 0.5); }
+
+    .thumb-wrap { position: relative; aspect-ratio: 16 / 9; background: #000; cursor: pointer; overflow: hidden; }
+    .thumb-wrap img, .thumb-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .duration-badge {
+      position: absolute; bottom: 8px; left: 8px;
+      background: rgba(0, 0, 0, 0.85); color: #fff;
+      font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+    }
+
+    .quick-watch-later {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(9, 11, 16, 0.85); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px; padding: 4px 8px;
+      font-size: 11.5px; font-weight: 700; cursor: pointer;
+      opacity: 0; transition: opacity 0.2s;
+    }
+    .video-card:hover .quick-watch-later { opacity: 1; }
+
+    .card-body { padding: 13px; display: flex; gap: 11px; align-items: flex-start; flex: 1; }
+    .avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), #92400e);
+      color: #090b10; font-weight: 800; font-size: 15px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .card-meta { flex: 1; min-width: 0; }
+    .card-meta h3 {
+      font-size: 14.5px; font-weight: 700; line-height: 1.45; margin-bottom: 4px; cursor: pointer;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-meta h3:hover { color: var(--gold-bright); }
+    .channel-name { font-size: 12.5px; color: var(--text-secondary); }
+    .stats-line { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    .card-footer-tools { display: flex; justify-content: flex-end; gap: 6px; padding: 0 12px 10px; }
+    .mini-icon-btn {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      color: var(--text-secondary); border-radius: 6px; padding: 3px 8px;
+      font-family: inherit; font-size: 11.5px; cursor: pointer;
+    }
+    .mini-icon-btn:hover { color: var(--text-primary); border-color: var(--gold); }
+
+    .watch-layout { display: grid; grid-template-columns: 1fr 370px; gap: 22px; align-items: start; }
+    .watch-layout.theater { grid-template-columns: 1fr; }
+    @media (max-width: 1080px) { .watch-layout { grid-template-columns: 1fr; } }
+
+    .player-box { background: #000; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); }
+    .player-box video { width: 100%; max-height: 72vh; display: block; background: #000; }
+    .watch-layout.theater .player-box video { max-height: 82vh; }
+
+    .custom-controls {
+      background: var(--bg-surface); border-top: 1px solid var(--border);
+      padding: 9px 14px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .controls-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ctrl-btn {
+      background: var(--bg-elevated); color: var(--text-primary);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 5px 10px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { border-color: var(--gold); color: var(--gold-bright); }
+
+    .watch-title { font-size: 20px; font-weight: 800; margin: 14px 0 10px; }
+    .watch-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .channel-box { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
+    .watch-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+    .desc-box {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 14px; margin-top: 14px;
+      font-size: 14px; color: var(--text-secondary); white-space: pre-line;
+    }
+
+    .comments-section {
+      margin-top: 20px; background: var(--bg-surface);
+      border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px;
+    }
+    .comment-form { display: flex; gap: 8px; margin: 12px 0 16px; }
+    .comment-form input {
+      flex: 1; background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 9px 12px; color: var(--text-primary);
+      font-family: inherit; font-size: 13.5px; outline: none;
+    }
+    .comment-item { padding: 12px 0; border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-start; }
+    .pinned-badge {
+      display: inline-block; background: var(--gold-soft); color: var(--gold-bright);
+      font-size: 11px; font-weight: 800; padding: 1px 8px; border-radius: 6px; margin-bottom: 4px;
+    }
+
+    .sidebar-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px; }
+    .queue-item { display: flex; gap: 10px; padding: 7px; border-radius: var(--radius-sm); cursor: pointer; margin-bottom: 7px; }
+    .queue-item:hover { background: var(--bg-elevated); }
+    .queue-thumb { width: 122px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; flex-shrink: 0; }
+    .queue-thumb img, .queue-thumb video { width: 100%; height: 100%; object-fit: cover; }
+    .queue-info h4 {
+      font-size: 13px; font-weight: 700; line-height: 1.35;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .queue-info p { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; z-index: 70; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); width: 100%; max-width: 500px;
+      padding: 20px; max-height: 90vh; overflow-y: auto;
+    }
+    .modal h2 { font-size: 18px; font-weight: 800; margin-bottom: 14px; color: var(--gold-bright); }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: var(--text-secondary); }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 8px 11px; color: var(--text-primary);
+      font-family: inherit; font-size: 13.5px; outline: none;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 20px; background: var(--bg-elevated);
+      border: 1px solid var(--gold); color: var(--text-primary);
+      padding: 10px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700;
+      z-index: 90; opacity: 0; transform: translateY(10px); transition: all 0.22s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .empty-state {
+      text-align: center; padding: 50px 20px; color: var(--text-secondary);
+      grid-column: 1 / -1; background: var(--bg-surface); border-radius: var(--radius-lg);
+      border: 1px dashed var(--border);
+    }
+  </style>
+</head>
+<body>
+  <!-- Splash Screen -->
+  <div id="splashScreen">
+    <div class="splash-logo">♛</div>
+    <div class="splash-title">Sultan<span>Tupe</span></div>
+    <div class="splash-bar"><div class="splash-progress"></div></div>
+  </div>
+
+  <header>
+    <div class="header-right">
+      <button class="menu-toggle" onclick="toggleSidebar()" title="القائمة">☰</button>
+      <div class="brand" onclick="switchView('home')">
+        <div class="brand-crown">♛</div>
+        <div class="brand-name">Sultan<span>Tupe</span></div>
+      </div>
+    </div>
+
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="ابحث في SultanTupe..." oninput="renderCurrentView()" />
+      <button class="search-btn" onclick="renderCurrentView()">بحث</button>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-ghost" onclick="toggleTheme()" id="themeBtn" title="تبديل المظهر">☀️</button>
+      <button class="btn btn-gold" onclick="openVideoModal()">+ رفع فيديو</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="nav-section">
+        <button class="nav-item active" data-view="home" onclick="switchView('home')">
+          <span>🏠 الرئيسية</span>
+        </button>
+        <button class="nav-item" data-view="trending" onclick="switchView('trending')">
+          <span>🔥 الرائج الآن</span>
+        </button>
+        <button class="nav-item" data-view="subscriptions" onclick="switchView('subscriptions')">
+          <span>📺 الاشتراكات</span>
+          <span class="nav-badge num" id="badgeSubs">0</span>
+        </button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-title">مكتبتك</div>
+        <button class="nav-item" data-view="history" onclick="switchView('history')">
+          <span>🕒 سجل المشاهدة</span>
+          <span class="nav-badge num" id="badgeHistory">0</span>
+        </button>
+        <button class="nav-item" data-view="watchLater" onclick="switchView('watchLater')">
+          <span>⏳ المشاهدة لاحقاً</span>
+          <span class="nav-badge num" id="badgeLater">0</span>
+        </button>
+        <button class="nav-item" data-view="liked" onclick="switchView('liked')">
+          <span>👍 أعجبتني</span>
+          <span class="nav-badge num" id="badgeLiked">0</span>
+        </button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-title" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>قوائم التشغيل</span>
+          <button class="mini-icon-btn" onclick="createPlaylistPrompt()">+ جديد</button>
+        </div>
+        <div id="playlistsNav"></div>
+      </div>
+
+      <div>
+        <div class="nav-title">البيانات والنسخ</div>
+        <button class="nav-item" onclick="exportBackup()"><span>⬇️ تصدير نسخة JSON</span></button>
+        <button class="nav-item" onclick="document.getElementById('importFile').click()"><span>⬆️ استيراد نسخة</span></button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+      </div>
+    </aside>
+
+    <div class="content-area">
+      <div class="top-filter-bar" id="filterBar">
+        <div class="categories" id="categoriesBar"></div>
+        <select class="sort-select" id="sortSelect" onchange="renderCurrentView()">
+          <option value="newest">الأحدث أولاً</option>
+          <option value="views">الأكثر مشاهدة</option>
+          <option value="likes">الأكثر إعجاباً</option>
+        </select>
+      </div>
+
+      <main class="container" id="mainContainer"></main>
+    </div>
+  </div>
+
+  <!-- Add/Edit Video Modal -->
+  <div class="modal-backdrop" id="videoModal">
+    <div class="modal">
+      <h2 id="videoModalTitle">إضافة فيديو جديد إلى SultanTupe</h2>
+      <form onsubmit="saveVideoForm(event)">
+        <input type="hidden" id="editVidId" />
+        <div class="form-group">
+          <label>عنوان الفيديو</label>
+          <input type="text" id="vidTitle" required placeholder="أدخل عنواناً جذاباً..." />
+        </div>
+        <div class="form-group">
+          <label>اسم القناة</label>
+          <input type="text" id="vidChannel" required placeholder="مثال: قناة السلطان" />
+        </div>
+        <div class="form-group">
+          <label>التصنيف</label>
+          <select id="vidCategory">
+            <option value="تقنية">تقنية</option>
+            <option value="تعليم">تعليم</option>
+            <option value="رياضة">رياضة</option>
+            <option value="ترفيه">ترفيه</option>
+            <option value="أعمال">أعمال</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>اختر ملف فيديو من جهازك</label>
+          <input type="file" id="vidFile" accept="video/*" onchange="handleFileSelected(event)" />
+        </div>
+        <div class="form-group">
+          <label>رابط الفيديو المباشر (MP4 / WebM)</label>
+          <input type="url" id="vidUrl" placeholder="https://example.com/video.mp4" />
+        </div>
+        <div class="form-group">
+          <label>رابط صورة مصغّرة (اختياري)</label>
+          <input type="url" id="vidThumb" placeholder="https://example.com/thumb.jpg" />
+        </div>
+        <div class="form-group">
+          <label>الوصف</label>
+          <textarea id="vidDesc" rows="3" placeholder="تفاصيل الفيديو..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeVideoModal()">إلغاء</button>
+          <button type="submit" class="btn btn-gold">حفظ ونشر</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add to Playlist Modal -->
+  <div class="modal-backdrop" id="playlistModal">
+    <div class="modal">
+      <h2>حفظ في قائمة تشغيل</h2>
+      <div id="playlistCheckboxes"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="createPlaylistPrompt(true)">+ قائمة جديدة</button>
+        <button class="btn btn-gold" onclick="closePlaylistModal()">تم</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        const s = document.getElementById("splashScreen");
+        if (s) s.classList.add("hidden");
+      }, 950);
+    });
+
+    const CATEGORIES = ["الكل", "تقنية", "تعليم", "رياضة", "ترفيه", "أعمال"];
+
+    const DEFAULT_VIDEOS = [
+      {
+        id: "v1",
+        title: "أسرار بناء تطبيقات ويب وتطبيقات أندرويد عالية الأداء",
+        channel: "مختبر السلطان التقني",
+        category: "تقنية",
+        duration: "12:45",
+        views: 24800,
+        likes: 1850,
+        dislikes: 12,
+        createdAt: Date.now() - 86400000 * 1,
+        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        thumb: "",
+        description: "دليل عملي متكامل لتصميم واجهات تفاعلية حديثة تدعم العمل بدون إنترنت وبسرعة فائقة."
+      },
+      {
+        id: "v2",
+        title: "استراتيجيات إدارة المتاجر والمشاريع الحديثة بكفاءة احترافية",
+        channel: "أكاديمية السلطان للأعمال",
+        category: "أعمال",
+        duration: "09:30",
+        views: 15400,
+        likes: 1120,
+        dislikes: 8,
+        createdAt: Date.now() - 86400000 * 2,
+        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        thumb: "",
+        description: "كيف تبني نظام مبيعات ومخزون دقيق وسهل الاستخدام خطوة بخطوة."
+      },
+      {
+        id: "v3",
+        title: "أقوى تمارين السرعة واللياقة البدنية للمحترفين",
+        channel: "Sultan Sports",
+        category: "رياضة",
+        duration: "07:15",
+        views: 41200,
+        likes: 3490,
+        dislikes: 21,
+        createdAt: Date.now() - 86400000 * 3,
+        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        thumb: "",
+        description: "برنامج تدريبي مكثف لرفع مستوى اللياقة والتحمل البدني."
+      },
+      {
+        id: "v4",
+        title: "شرح مبسط لبنية الشبكات والسحابة وأمن المعلومات",
+        channel: "منصة المعرفة",
+        category: "تعليم",
+        duration: "16:20",
+        views: 19300,
+        likes: 1540,
+        dislikes: 5,
+        createdAt: Date.now() - 86400000 * 4,
+        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+        thumb: "",
+        description: "كل ما تحتاج معرفته حول الخوادم والتشفير وحماية البيانات."
+      },
+      {
+        id: "v5",
+        title: "مشاهد سينمائية مذهلة بجودة عالية لعشاق الإبداع البصري",
+        channel: "استوديو الإبداع",
+        category: "ترفيه",
+        duration: "11:05",
+        views: 53900,
+        likes: 4620,
+        dislikes: 34,
+        createdAt: Date.now() - 86400000 * 5,
+        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+        thumb: "",
+        description: "مجموعة مختارة من اللقطات السينمائية والمؤثرات البصرية."
+      }
+    ];
+
+    const STORAGE_KEY = "sultantupe_pro_v2";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            videos: Array.isArray(p.videos) && p.videos.length ? p.videos : [...DEFAULT_VIDEOS],
+            likedIds: p.likedIds || [],
+            dislikedIds: p.dislikedIds || [],
+            watchLaterIds: p.watchLaterIds || [],
+            historyIds: p.historyIds || [],
+            subscribedChannels: p.subscribedChannels || [],
+            playlists: p.playlists || [{ id: "pl_fav", name: "المفضلة الملكية", videoIds: ["v1"] }],
+            comments: p.comments || {
+              v1: [{ id: "c1", author: "أحمد السلطان", text: "منصة SultanTupe تتفوق في السرعة والوضوح!", likes: 14, pinned: true }]
+            },
+            autoplay: p.autoplay !== undefined ? p.autoplay : true,
+            theater: !!p.theater,
+            theme: p.theme || "dark"
+          };
+        }
+      } catch (e) {}
+      return {
+        videos: [...DEFAULT_VIDEOS],
+        likedIds: [],
+        dislikedIds: [],
+        watchLaterIds: [],
+        historyIds: [],
+        subscribedChannels: [],
+        playlists: [{ id: "pl_fav", name: "المفضلة الملكية", videoIds: ["v1"] }],
+        comments: {
+          v1: [{ id: "c1", author: "أحمد السلطان", text: "منصة SultanTupe تتفوق في السرعة والوضوح!", likes: 14, pinned: true }]
+        },
+        autoplay: true,
+        theater: false,
+        theme: "dark"
+      };
+    }
+
+    let state = loadState();
+    let currentView = "home";
+    let currentCategory = "الكل";
+    let activeVideoId = null;
+    let playlistTargetVideoId = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateSidebarBadges();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    function fmtNum(n) { return Number(n || 0).toLocaleString("en-US"); }
+
+    function timeAgo(ts) {
+      if (!ts) return "منذ فترة";
+      const diff = Math.max(1, Math.floor((Date.now() - ts) / 1000));
+      if (diff < 60) return "الآن";
+      if (diff < 3600) return `منذ ${Math.floor(diff / 60)} دقيقة`;
+      if (diff < 86400) return `منذ ${Math.floor(diff / 3600)} ساعة`;
+      return `منذ ${Math.floor(diff / 86400)} يوم`;
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle("light-theme", state.theme === "light");
+      document.getElementById("themeBtn").textContent = state.theme === "light" ? "🌙" : "☀️";
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "light" ? "dark" : "light";
+      applyTheme();
+      saveState();
+    }
+
+    function toggleSidebar() {
+      if (window.innerWidth <= 900) {
+        document.body.classList.toggle("sidebar-open-mobile");
+      } else {
+        document.body.classList.toggle("sidebar-collapsed");
+      }
+    }
+
+    function updateSidebarBadges() {
+      document.getElementById("badgeSubs").textContent = state.subscribedChannels.length;
+      document.getElementById("badgeHistory").textContent = state.historyIds.length;
+      document.getElementById("badgeLater").textContent = state.watchLaterIds.length;
+      document.getElementById("badgeLiked").textContent = state.likedIds.length;
+
+      const plContainer = document.getElementById("playlistsNav");
+      plContainer.innerHTML = state.playlists.map(pl => `
+        <button class="nav-item ${currentView === "playlist:" + pl.id ? "active" : ""}" onclick="switchView('playlist:${pl.id}')">
+          <span>📁 ${escapeHtml(pl.name)}</span>
+          <span class="nav-badge num">${pl.videoIds.length}</span>
+        </button>
+      `).join("");
+    }
+
+    function switchView(view) {
+      currentView = view;
+      activeVideoId = null;
+      document.body.classList.remove("sidebar-open-mobile");
+      document.querySelectorAll(".nav-item[data-view]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === view);
+      });
+      updateSidebarBadges();
+      renderCurrentView();
+    }
+
+    function renderCategories() {
+      document.getElementById("categoriesBar").innerHTML = CATEGORIES.map(cat => `
+        <button class="cat-pill ${currentCategory === cat ? "active" : ""}" onclick="selectCategory('${cat}')">${cat}</button>
+      `).join("");
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      activeVideoId = null;
+      renderCategories();
+      renderCurrentView();
+    }
+
+    function renderCurrentView() {
+      const filterBar = document.getElementById("filterBar");
+      if (activeVideoId) {
+        filterBar.style.display = "none";
+        renderWatch(activeVideoId);
+        return;
+      }
+      filterBar.style.display = "flex";
+
+      let list = [...state.videos];
+      let heading = "الرئيسية";
+      let extraAction = "";
+
+      if (currentView === "trending") {
+        heading = "🔥 الفيديوهات الرائجة";
+        list.sort((a, b) => (b.views + b.likes * 5) - (a.views + a.likes * 5));
+      } else if (currentView === "subscriptions") {
+        heading = "📺 أحدث فيديوهات اشتراكاتك";
+        list = list.filter(v => state.subscribedChannels.includes(v.channel));
+      } else if (currentView === "history") {
+        heading = "🕒 سجل المشاهدة";
+        list = state.historyIds.map(id => state.videos.find(v => v.id === id)).filter(Boolean);
+        if (list.length) extraAction = `<button class="btn btn-danger" onclick="clearHistory()">مسح السجل</button>`;
+      } else if (currentView === "watchLater") {
+        heading = "⏳ قائمة المشاهدة لاحقاً";
+        list = list.filter(v => state.watchLaterIds.includes(v.id));
+      } else if (currentView === "liked") {
+        heading = "👍 الفيديوهات التي أعجبتك";
+        list = list.filter(v => state.likedIds.includes(v.id));
+      } else if (currentView.startsWith("playlist:")) {
+        const plId = currentView.split(":")[1];
+        const pl = state.playlists.find(p => p.id === plId);
+        if (pl) {
+          heading = `📁 قائمة التشغيل: ${escapeHtml(pl.name)}`;
+          list = pl.videoIds.map(id => state.videos.find(v => v.id === id)).filter(Boolean);
+          extraAction = `<button class="btn btn-danger" onclick="deletePlaylist('${pl.id}')">حذف القائمة</button>`;
+        }
+      }
+
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      if (currentCategory !== "الكل") list = list.filter(v => v.category === currentCategory);
+      if (q) {
+        list = list.filter(v =>
+          v.title.toLowerCase().includes(q) ||
+          v.channel.toLowerCase().includes(q) ||
+          v.category.toLowerCase().includes(q)
+        );
+      }
+
+      const sortMode = document.getElementById("sortSelect").value;
+      if (currentView !== "trending" && currentView !== "history") {
+        if (sortMode === "views") list.sort((a, b) => (b.views || 0) - (a.views || 0));
+        else if (sortMode === "likes") list.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+        else list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      }
+
+      const container = document.getElementById("mainContainer");
+      container.innerHTML = `
+        <div class="section-header">
+          <h2>${heading} (<span class="num">${list.length}</span>)</h2>
+          <div>${extraAction}</div>
+        </div>
+        <div class="videos-grid">
+          ${list.length ? list.map(v => renderVideoCard(v)).join("") : `
+            <div class="empty-state">لا توجد فيديوهات في هذا القسم حالياً.</div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderVideoCard(v) {
+      const inLater = state.watchLaterIds.includes(v.id);
+      const mediaHtml = v.thumb
+        ? `<img src="${escapeHtml(v.thumb)}" alt="" />`
+        : `<video src="${v.url}" preload="metadata" muted></video>`;
+
+      return `
+        <article class="video-card">
+          <div class="thumb-wrap" onclick="openVideo('${v.id}')">
+            ${mediaHtml}
+            <span class="duration-badge num">${v.duration || "05:00"}</span>
+            <button class="quick-watch-later" onclick="event.stopPropagation(); toggleWatchLater('${v.id}')">
+              ${inLater ? "✓ في اللاحقة" : "+ لاحقاً"}
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="avatar">${escapeHtml(v.channel.trim().charAt(0))}</div>
+            <div class="card-meta">
+              <h3 onclick="openVideo('${v.id}')">${escapeHtml(v.title)}</h3>
+              <div class="channel-name">${escapeHtml(v.channel)} • ${escapeHtml(v.category)}</div>
+              <div class="stats-line"><span class="num">${fmtNum(v.views)}</span> مشاهدة • ${timeAgo(v.createdAt)}</div>
+            </div>
+          </div>
+          <div class="card-footer-tools">
+            <button class="mini-icon-btn" onclick="openPlaylistModal('${v.id}')">+ قائمة</button>
+            <button class="mini-icon-btn" onclick="openVideoModal('${v.id}')">تعديل</button>
+            <button class="mini-icon-btn" onclick="deleteVideo('${v.id}')">حذف</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function openVideo(id) {
+      const vid = state.videos.find(v => v.id === id);
+      if (!vid) return;
+      vid.views = (vid.views || 0) + 1;
+      state.historyIds = [id, ...state.historyIds.filter(x => x !== id)].slice(0, 50);
+      saveState();
+      activeVideoId = id;
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderWatch(id) {
+      const vid = state.videos.find(v => v.id === id);
+      if (!vid) return switchView("home");
+
+      const isLiked = state.likedIds.includes(vid.id);
+      const isDisliked = state.dislikedIds.includes(vid.id);
+      const isLater = state.watchLaterIds.includes(vid.id);
+      const isSub = state.subscribedChannels.includes(vid.channel);
+      const comments = [...(state.comments[vid.id] || [])].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      const related = state.videos.filter(x => x.id !== vid.id);
+
+      document.getElementById("mainContainer").innerHTML = `
+        <div class="watch-layout ${state.theater ? "theater" : ""}" id="watchLayout">
+          <div>
+            <div class="player-box">
+              <video id="mainPlayer" src="${vid.url}" controls autoplay playsinline onended="handleVideoEnded()"></video>
+              <div class="custom-controls">
+                <div class="controls-group">
+                  <button class="ctrl-btn" onclick="togglePlay()">⏯ تشغيل/إيقاف</button>
+                  <button class="ctrl-btn" onclick="seekBy(-10)">⏪ -10s</button>
+                  <button class="ctrl-btn" onclick="seekBy(10)">⏩ +10s</button>
+                  <button class="ctrl-btn" onclick="cycleSpeed()" id="speedBtn">السرعة: 1x</button>
+                </div>
+                <div class="controls-group">
+                  <button class="ctrl-btn ${state.autoplay ? "active" : ""}" onclick="toggleAutoplay()">
+                    تشغيل تلقائي: ${state.autoplay ? "مفعّل" : "متوقف"}
+                  </button>
+                  <button class="ctrl-btn" onclick="togglePiP()">صورة داخل صورة</button>
+                  <button class="ctrl-btn ${state.theater ? "active" : ""}" onclick="toggleTheater()">وضع السينما</button>
+                  <button class="ctrl-btn" onclick="goFullscreen()">ملء الشاشة</button>
+                </div>
+              </div>
+            </div>
+
+            <h1 class="watch-title">${escapeHtml(vid.title)}</h1>
+
+            <div class="watch-bar">
+              <div class="channel-box">
+                <div class="avatar">${escapeHtml(vid.channel.trim().charAt(0))}</div>
+                <div>
+                  <div style="font-weight:800;font-size:15px;">${escapeHtml(vid.channel)}</div>
+                  <div style="font-size:12px;color:var(--text-secondary);">
+                    <span class="num">${fmtNum(vid.views)}</span> مشاهدة • ${timeAgo(vid.createdAt)}
+                  </div>
+                </div>
+                <button class="btn ${isSub ? "btn-active" : "btn-gold"}" onclick="toggleSubscribe('${escapeJs(vid.channel)}')">
+                  ${isSub ? "مشترك ✓" : "اشتراك"}
+                </button>
+              </div>
+
+              <div class="watch-actions">
+                <button class="btn ${isLiked ? "btn-active" : "btn-ghost"}" onclick="toggleLike('${vid.id}')">
+                  👍 <span class="num">${fmtNum(vid.likes)}</span>
+                </button>
+                <button class="btn ${isDisliked ? "btn-active" : "btn-ghost"}" onclick="toggleDislike('${vid.id}')">
+                  👎 <span class="num">${fmtNum(vid.dislikes || 0)}</span>
+                </button>
+                <button class="btn ${isLater ? "btn-active" : "btn-ghost"}" onclick="toggleWatchLater('${vid.id}')">
+                  ${isLater ? "✓ لاحقاً" : "⏳ لاحقاً"}
+                </button>
+                <button class="btn btn-ghost" onclick="openPlaylistModal('${vid.id}')">📁 حفظ بقائمة</button>
+                <button class="btn btn-ghost" onclick="shareCurrent()">🔗 مشاركة</button>
+              </div>
+            </div>
+
+            <div class="desc-box">${escapeHtml(vid.description || "لا يوجد وصف إضافي لهذا الفيديو.")}</div>
+
+            <div class="comments-section">
+              <h3>التعليقات (<span class="num">${comments.length}</span>)</h3>
+              <form class="comment-form" onsubmit="addComment(event, '${vid.id}')">
+                <input type="text" id="commentInput" required placeholder="اكتب تعليقك هنا..." />
+                <button type="submit" class="btn btn-gold">نشر</button>
+              </form>
+              <div>
+                ${comments.length ? comments.map(c => `
+                  <div class="comment-item">
+                    <div class="avatar" style="width:34px;height:34px;font-size:13px;">${escapeHtml(c.author.charAt(0))}</div>
+                    <div style="flex:1;">
+                      ${c.pinned ? `<span class="pinned-badge">📌 تعليق مثبّت</span><br>` : ""}
+                      <span style="font-weight:700;font-size:13px;color:var(--gold-bright);">${escapeHtml(c.author)}</span>
+                      <p style="font-size:13.5px;margin:3px 0 6px;">${escapeHtml(c.text)}</p>
+                      <div style="display:flex;gap:8px;">
+                        <button class="mini-icon-btn" onclick="likeComment('${vid.id}', '${c.id}')">👍 <span class="num">${c.likes || 0}</span></button>
+                        <button class="mini-icon-btn" onclick="pinComment('${vid.id}', '${c.id}')">${c.pinned ? "إلغاء التثبيت" : "تثبيت"}</button>
+                        <button class="mini-icon-btn" onclick="deleteComment('${vid.id}', '${c.id}')">حذف</button>
+                      </div>
+                    </div>
+                  </div>
+                `).join("") : `<p style="color:var(--text-secondary);font-size:13px;">لا توجد تعليقات بعد. كن أول المعلّقين!</p>`}
+              </div>
+            </div>
+          </div>
+
+          <aside class="sidebar-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h3 style="font-size:15px;font-weight:800;">التالي في القائمة</h3>
+              <button class="mini-icon-btn" onclick="switchView('home')">الرئيسية ←</button>
+            </div>
+            ${related.map(r => `
+              <div class="queue-item" onclick="openVideo('${r.id}')">
+                <div class="queue-thumb">
+                  ${r.thumb ? `<img src="${escapeHtml(r.thumb)}" />` : `<video src="${r.url}" preload="metadata" muted></video>`}
+                </div>
+                <div class="queue-info">
+                  <h4>${escapeHtml(r.title)}</h4>
+                  <p>${escapeHtml(r.channel)}</p>
+                  <p><span class="num">${fmtNum(r.views)}</span> مشاهدة</p>
+                </div>
+              </div>
+            `).join("")}
+          </aside>
+        </div>
+      `;
+    }
+
+    function togglePlay() {
+      const p = document.getElementById("mainPlayer");
+      if (p) p.paused ? p.play() : p.pause();
+    }
+
+    function seekBy(sec) {
+      const p = document.getElementById("mainPlayer");
+      if (p) p.currentTime = Math.max(0, Math.min(p.duration || 0, p.currentTime + sec));
+    }
+
+    const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
+    let speedIdx = 0;
+    function cycleSpeed() {
+      const p = document.getElementById("mainPlayer");
+      const b = document.getElementById("speedBtn");
+      if (!p || !b) return;
+      speedIdx = (speedIdx + 1) % SPEEDS.length;
+      p.playbackRate = SPEEDS[speedIdx];
+      b.textContent = `السرعة: ${SPEEDS[speedIdx]}x`;
+    }
+
+    function toggleAutoplay() {
+      state.autoplay = !state.autoplay;
+      saveState();
+      renderWatch(activeVideoId);
+    }
+
+    function handleVideoEnded() {
+      if (!state.autoplay) return;
+      const related = state.videos.filter(v => v.id !== activeVideoId);
+      if (related.length) {
+        showToast("جاري تشغيل الفيديو التالي تلقائياً...");
+        setTimeout(() => openVideo(related[0].id), 1200);
+      }
+    }
+
+    async function togglePiP() {
+      const p = document.getElementById("mainPlayer");
+      if (!p) return;
+      try {
+        if (document.pictureInPictureElement) await document.exitPictureInPicture();
+        else await p.requestPictureInPicture();
+      } catch (e) {
+        showToast("متصفحك لا يدعم وضع صورة داخل صورة حالياً");
+      }
+    }
+
+    function toggleTheater() {
+      state.theater = !state.theater;
+      saveState();
+      renderWatch(activeVideoId);
+    }
+
+    function goFullscreen() {
+      const p = document.getElementById("mainPlayer");
+      if (p && p.requestFullscreen) p.requestFullscreen().catch(() => {});
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (!activeVideoId) return;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+      else if (e.code === "ArrowRight") seekBy(10);
+      else if (e.code === "ArrowLeft") seekBy(-10);
+      else if (e.key.toLowerCase() === "f") goFullscreen();
+      else if (e.key.toLowerCase() === "s") cycleSpeed();
+      else if (e.key.toLowerCase() === "m") {
+        const p = document.getElementById("mainPlayer");
+        if (p) p.muted = !p.muted;
+      }
+    });
+
+    function toggleLike(id) {
+      const vid = state.videos.find(v => v.id === id);
+      if (!vid) return;
+      const i = state.likedIds.indexOf(id);
+      if (i === -1) {
+        state.likedIds.push(id);
+        vid.likes = (vid.likes || 0) + 1;
+        const dIdx = state.dislikedIds.indexOf(id);
+        if (dIdx !== -1) { state.dislikedIds.splice(dIdx, 1); vid.dislikes = Math.max(0, (vid.dislikes || 0) - 1); }
+      } else {
+        state.likedIds.splice(i, 1);
+        vid.likes = Math.max(0, (vid.likes || 0) - 1);
+      }
+      saveState();
+      renderWatch(id);
+    }
+
+    function toggleDislike(id) {
+      const vid = state.videos.find(v => v.id === id);
+      if (!vid) return;
+      const i = state.dislikedIds.indexOf(id);
+      if (i === -1) {
+        state.dislikedIds.push(id);
+        vid.dislikes = (vid.dislikes || 0) + 1;
+        const lIdx = state.likedIds.indexOf(id);
+        if (lIdx !== -1) { state.likedIds.splice(lIdx, 1); vid.likes = Math.max(0, (vid.likes || 0) - 1); }
+      } else {
+        state.dislikedIds.splice(i, 1);
+        vid.dislikes = Math.max(0, (vid.dislikes || 0) - 1);
+      }
+      saveState();
+      renderWatch(id);
+    }
+
+    function toggleWatchLater(id) {
+      const i = state.watchLaterIds.indexOf(id);
+      if (i === -1) { state.watchLaterIds.push(id); showToast("أُضيف إلى المشاهدة لاحقاً"); }
+      else { state.watchLaterIds.splice(i, 1); showToast("أُزيل من المشاهدة لاحقاً"); }
+      saveState();
+      renderCurrentView();
+    }
+
+    function toggleSubscribe(channel) {
+      const i = state.subscribedChannels.indexOf(channel);
+      if (i === -1) { state.subscribedChannels.push(channel); showToast(`تم الاشتراك في ${channel}`); }
+      else { state.subscribedChannels.splice(i, 1); showToast(`تم إلغاء الاشتراك من ${channel}`); }
+      saveState();
+      renderWatch(activeVideoId);
+    }
+
+    function clearHistory() {
+      state.historyIds = [];
+      saveState();
+      renderCurrentView();
+      showToast("تم مسح سجل المشاهدة");
+    }
+
+    function shareCurrent() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(window.location.href).then(() => showToast("تم نسخ رابط الفيديو")).catch(() => showToast("رابط الفيديو جاهز"));
+      } else showToast("رابط الفيديو جاهز");
+    }
+
+    function addComment(e, id) {
+      e.preventDefault();
+      const inp = document.getElementById("commentInput");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      if (!state.comments[id]) state.comments[id] = [];
+      state.comments[id].unshift({ id: "c_" + Date.now(), author: "مستخدم SultanTupe", text: txt, likes: 0, pinned: false });
+      saveState();
+      renderWatch(id);
+    }
+
+    function likeComment(vidId, cId) {
+      const c = (state.comments[vidId] || []).find(x => x.id === cId);
+      if (c) { c.likes = (c.likes || 0) + 1; saveState(); renderWatch(vidId); }
+    }
+
+    function pinComment(vidId, cId) {
+      const list = state.comments[vidId] || [];
+      list.forEach(c => { c.pinned = c.id === cId ? !c.pinned : false; });
+      saveState();
+      renderWatch(vidId);
+    }
+
+    function deleteComment(vidId, cId) {
+      state.comments[vidId] = (state.comments[vidId] || []).filter(c => c.id !== cId);
+      saveState();
+      renderWatch(vidId);
+    }
+
+    function createPlaylistPrompt(fromModal = false) {
+      const name = prompt("أدخل اسم قائمة التشغيل الجديدة:");
+      if (!name || !name.trim()) return;
+      const newPl = { id: "pl_" + Date.now(), name: name.trim(), videoIds: [] };
+      if (fromModal && playlistTargetVideoId) newPl.videoIds.push(playlistTargetVideoId);
+      state.playlists.push(newPl);
+      saveState();
+      if (fromModal) openPlaylistModal(playlistTargetVideoId);
+      showToast("تم إنشاء قائمة التشغيل");
+    }
+
+    function openPlaylistModal(vidId) {
+      playlistTargetVideoId = vidId;
+      const box = document.getElementById("playlistCheckboxes");
+      box.innerHTML = state.playlists.map(pl => {
+        const checked = pl.videoIds.includes(vidId) ? "checked" : "";
+        return `
+          <label style="display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer;">
+            <input type="checkbox" ${checked} onchange="toggleVideoInPlaylist('${pl.id}', '${vidId}')" />
+            <span>${escapeHtml(pl.name)} (<span class="num">${pl.videoIds.length}</span>)</span>
+          </label>
+        `;
+      }).join("");
+      document.getElementById("playlistModal").classList.add("open");
+    }
+
+    function closePlaylistModal() { document.getElementById("playlistModal").classList.remove("open"); }
+
+    function toggleVideoInPlaylist(plId, vidId) {
+      const pl = state.playlists.find(p => p.id === plId);
+      if (!pl) return;
+      const idx = pl.videoIds.indexOf(vidId);
+      if (idx === -1) pl.videoIds.push(vidId);
+      else pl.videoIds.splice(idx, 1);
+      saveState();
+    }
+
+    function deletePlaylist(plId) {
+      state.playlists = state.playlists.filter(p => p.id !== plId);
+      saveState();
+      switchView("home");
+      showToast("تم حذف قائمة التشغيل");
+    }
+
+    function openVideoModal(editId = "") {
+      document.getElementById("editVidId").value = editId;
+      if (editId) {
+        const v = state.videos.find(x => x.id === editId);
+        if (!v) return;
+        document.getElementById("videoModalTitle").textContent = "تعديل بيانات الفيديو";
+        document.getElementById("vidTitle").value = v.title;
+        document.getElementById("vidChannel").value = v.channel;
+        document.getElementById("vidCategory").value = v.category;
+        document.getElementById("vidUrl").value = v.url;
+        document.getElementById("vidThumb").value = v.thumb || "";
+        document.getElementById("vidDesc").value = v.description || "";
+      } else {
+        document.getElementById("videoModalTitle").textContent = "إضافة فيديو جديد إلى SultanTupe";
+        document.getElementById("vidTitle").value = "";
+        document.getElementById("vidChannel").value = "";
+        document.getElementById("vidUrl").value = "";
+        document.getElementById("vidThumb").value = "";
+        document.getElementById("vidDesc").value = "";
+      }
+      document.getElementById("videoModal").classList.add("open");
+    }
+
+    function closeVideoModal() { document.getElementById("videoModal").classList.remove("open"); }
+
+    function handleFileSelected(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      document.getElementById("vidUrl").value = URL.createObjectURL(file);
+    }
+
+    function saveVideoForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById("editVidId").value;
+      const title = document.getElementById("vidTitle").value.trim();
+      const channel = document.getElementById("vidChannel").value.trim();
+      const category = document.getElementById("vidCategory").value;
+      const url = document.getElementById("vidUrl").value.trim();
+      const thumb = document.getElementById("vidThumb").value.trim();
+      const description = document.getElementById("vidDesc").value.trim();
+
+      if (!url) { showToast("يرجى اختيار ملف فيديو أو إدخال رابط مباشر"); return; }
+
+      if (editId) {
+        const v = state.videos.find(x => x.id === editId);
+        if (v) Object.assign(v, { title, channel, category, url, thumb, description });
+        showToast("تم تحديث الفيديو");
+      } else {
+        state.videos.unshift({
+          id: "v_" + Date.now(), title, channel, category, duration: "05:00",
+          views: 1, likes: 0, dislikes: 0, createdAt: Date.now(), url, thumb, description
+        });
+        showToast("تم نشر الفيديو بنجاح");
+      }
+      saveState();
+      closeVideoModal();
+      renderCurrentView();
+    }
+
+    function deleteVideo(id) {
+      if (!confirm("هل تريد حذف هذا الفيديو نهائياً؟")) return;
+      state.videos = state.videos.filter(v => v.id !== id);
+      saveState();
+      renderCurrentView();
+      showToast("تم حذف الفيديو");
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "sultantupe-backup.json";
+      a.click();
+      showToast("تم تصدير النسخة الاحتياطية");
+    }
+
+    function importBackup(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.videos)) {
+            state = parsed;
+            saveState();
+            applyTheme();
+            renderCurrentView();
+            showToast("تم استعادة البيانات بنجاح");
+          }
+        } catch (err) { showToast("ملف النسخة الاحتياطية غير صالح"); }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function escapeJs(str) { return String(str || "").replace(/\/g, "\\").replace(/'/g, "\'"); }
+
+    applyTheme();
+    renderCategories();
+    updateSidebarBadges();
+    renderCurrentView();
+  </script>
+</body>
+</html>
